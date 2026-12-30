@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#159b70"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="MoRisparmio">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
-<title>MoRisparmio 34 Ultimate</title>
+<title>MoRisparmio 35 Ultimate</title>
 <style>
 :root{--g:#159b70;--d:#087653;--c:#f07862;--y:#f4c94f;--l:#e9e1ff;--bg:#fff8ee;--ink:#24352e;--muted:#75847c;--line:#eee8df}
 *{box-sizing:border-box}body{margin:0;background:#f4f2ec;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -44,6 +44,21 @@ nav button{border:0;background:none;color:#89958e;font-size:10px;font-weight:700
 .pocket-btn.active{background:var(--g);color:#fff;box-shadow:0 2px 8px #00000018}
 .pocket-btn span{font-size:18px}
 .pocket-btn b{font-size:13px}
+
+/* v35 Casa: saldi condivisi */
+.household-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.household-summary .tile{min-width:0;text-align:left;padding:14px}
+.household-summary small{display:block;color:var(--muted);font-size:11px}
+.household-summary strong{display:block;font-size:21px;margin-top:5px;overflow-wrap:anywhere}
+.household-member-share{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,130px);gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.household-member-share input{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit}
+.household-transfer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.household-transfer:last-child{border-bottom:0}
+.household-transfer small{display:block;color:var(--muted);margin-top:3px}
+.household-pill{font-size:11px;border-radius:20px;padding:5px 9px;background:var(--soft);white-space:nowrap}
+.household-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.household-actions button{flex:1;min-width:130px}
+@media(max-width:360px){.household-summary{grid-template-columns:1fr}.household-member-share{grid-template-columns:minmax(0,1fr) 100px}}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>.authgate{max-width:520px;margin:9vh auto;padding:18px}.authgate .panel{background:white;border:1px solid #eee8df;border-radius:19px;padding:18px}.authgate input{width:100%;padding:13px;border:1px solid #eee8df;border-radius:12px;margin:6px 0 12px;font:inherit}.authgate button{width:100%;margin:5px 0}.authmsg{font-size:13px;padding:10px;border-radius:10px;margin:8px 0}.authmsg.err{background:#ffe5df;color:#963c2b}.authmsg.ok{background:#e5f5ec;color:#087653}.remember-row{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted);margin:2px 0 12px}.remember-row input{width:18px;height:18px;margin:0;accent-color:var(--g)}.app{display:none}</style>
 </head>
@@ -88,6 +103,7 @@ nav button{border:0;background:none;color:#89958e;font-size:10px;font-weight:700
 </svg></div><small>Uscite</small><strong class="coral" id="tileExpense">€ 0</strong></button></div>
 
 <div class="section"><h2>Assistente risparmio</h2><span class="subtle">Consigli dai tuoi movimenti</span></div><div class="panel"><p class="subtle">Analisi privata sul dispositivo, senza inviare i movimenti a servizi esterni.</p><button class="primary" style="width:100%" onclick="generateSavingsAdvice();show('assistant')">✨ Analizza le mie spese</button></div>
+<div id="homeHouseholdEntry" style="display:none"><div class="section"><h2>Conti in comune</h2><span class="subtle">Casa · saldi condivisi</span></div><button class="tile" style="width:100%;text-align:left" onclick="show('household')"><div class="emoji">🤝</div><small>Debiti, crediti e rimborsi</small><strong>Apri saldi di Casa →</strong><div class="subtle" id="homeHouseholdHint">Scopri chi deve cosa</div></button></div>
 <div class="section"><h2>Movimenti recenti</h2><button class="ghost" onclick="show('transactions')">Tutti</button></div><div class="panel" id="recent"></div>
 <div class="notice">I movimenti vengono salvati nello spazio Casa su Supabase. Non è collegata alle banche.</div>
 <div class="section"><h2>Controlla le tue spese</h2><button class="ghost" onclick="show('tools')">Apri strumenti</button></div><div class="tiles"><button class="tile" onclick="show('tools')"><div class="emoji">🎯</div><small>Budget e obiettivi</small><strong>Gestisci</strong></button><button class="tile" onclick="show('tools')"><div class="emoji">🔁</div><small>Pagamenti ricorrenti</small><strong>Controlla</strong></button></div>
@@ -99,6 +115,33 @@ nav button{border:0;background:none;color:#89958e;font-size:10px;font-weight:700
 <div class="formrow"><label>Categoria</label><select id="category"><option value="__auto__" selected>✨ Automatico</option><option>Alimentari</option><option>Ristoranti e bar</option><option>Casa e bollette</option><option>Trasporti</option><option>Carburante</option><option>Shopping</option><option>Tecnologia</option><option>Abbonamenti digitali</option><option>Intrattenimento</option><option>Viaggi</option><option>Salute</option><option>Cura personale</option><option>Animali</option><option>Lavoro</option><option>Stipendio</option><option>Trasferimenti</option><option>Finanziamenti</option><option>Imposte</option><option>Commissioni bancarie</option><option>Entrate varie</option><option>Altro</option></select></div>
 <div class="formrow"><label>Conto associato</label><select id="txAccount"><option value="">Non assegnato (movimento storico)</option></select></div>
 <div class="formrow"><label>Visibilità</label><select id="visibility"><option value="private">🔒 Solo mio</option><option value="shared">🏡 Condiviso con Casa</option></select><small class="subtle">I movimenti privati sono visibili solo a te. Quelli condivisi sono visibili ai membri dello spazio Casa.</small></div><div class="formrow"><label>Data</label><input id="date" type="date"></div><button class="primary" id="saveTxButton" style="width:100%;margin-top:8px" onclick="addTx()">Salva movimento</button><button class="ghost" id="cancelEditButton" style="width:100%;display:none" onclick="cancelEdit()">Annulla modifica</button></div></section>
+<section id="household" class="screen">
+<div class="section"><h2>Casa · saldi condivisi 🤝</h2><button class="ghost" onclick="v35LoadHouseholdData()">Aggiorna</button></div>
+<p class="subtle">Registra le spese comuni, dividi le quote e tieni traccia dei rimborsi. Le spese inserite qui entrano anche nei movimenti condivisi di Casa. I rimborsi aggiornano solo i saldi, senza gonfiare entrate o uscite.</p>
+<div class="household-summary">
+ <div class="tile"><small>Ti devono</small><strong class="green" id="v35OwedToMe">€ 0,00</strong></div>
+ <div class="tile"><small>Devi</small><strong class="coral" id="v35IOwe">€ 0,00</strong></div>
+</div>
+<div class="panel"><div class="section" style="margin-top:0"><h3>Situazione per persona</h3></div><div id="v35Balances"><div class="empty">Caricamento dei saldi…</div></div><div id="v35SuggestedPayments"></div></div>
+<div class="section"><h2>＋ Registra una spesa condivisa</h2></div>
+<div class="panel">
+ <div class="formrow"><label>Descrizione</label><input id="v35ExpenseDescription" placeholder="Es. Bolletta luce"></div>
+ <div class="formgrid"><div class="formrow"><label>Importo totale (€)</label><input id="v35ExpenseAmount" type="number" min="0.01" step="0.01" placeholder="100,00" oninput="v35SuggestEqualShares()"></div><div class="formrow"><label>Categoria</label><select id="v35ExpenseCategory"><option>Casa e bollette</option><option>Alimentari</option><option>Ristoranti e bar</option><option>Trasporti</option><option>Animali</option><option>Shopping</option><option>Altro</option></select></div></div>
+ <div class="formgrid"><div class="formrow"><label>Chi ha pagato?</label><select id="v35Payer" onchange="v35RenderShares()"></select></div><div class="formrow"><label>Data spesa</label><input id="v35ExpenseDate" type="date"></div></div>
+ <div class="formrow"><label>Quote di partecipazione</label><small class="subtle">Inserisci quanto spetta a ciascuna persona. La somma deve corrispondere all'importo totale.</small><div id="v35Shares"></div></div>
+ <div class="household-actions"><button class="ghost" onclick="v35SuggestEqualShares()">Dividi in parti uguali</button><button class="primary" onclick="v35SaveExpense()">Registra spesa</button></div>
+ <div id="v35ExpenseStatus" class="subtle" style="margin-top:8px"></div>
+</div>
+<div class="section"><h2>↔ Registra un rimborso</h2></div>
+<div class="panel">
+ <div class="formgrid"><div class="formrow"><label>Chi paga</label><select id="v35SettlementDebtor"></select></div><div class="formrow"><label>Chi riceve</label><select id="v35SettlementCreditor"></select></div></div>
+ <div class="formgrid"><div class="formrow"><label>Importo (€)</label><input id="v35SettlementAmount" type="number" min="0.01" step="0.01" placeholder="25,00"></div><div class="formrow"><label>Data</label><input id="v35SettlementDate" type="date"></div></div>
+ <div class="formrow"><label>Nota (facoltativa)</label><input id="v35SettlementDescription" placeholder="Es. Rimborso bolletta"></div>
+ <button class="primary" style="width:100%" onclick="v35SaveSettlement()">Conferma rimborso</button><div id="v35SettlementStatus" class="subtle" style="margin-top:8px"></div>
+</div>
+<div class="section"><h2>Storico condiviso</h2></div><div class="panel" id="v35LedgerHistory"><div class="empty">Nessun movimento condiviso ancora.</div></div>
+<div class="notice">Nota: registrare un rimborso aggiorna il debito in MoRisparmio, ma non esegue un bonifico. Il pagamento va effettuato con il proprio metodo abituale.</div>
+</section>
 <section id="stats" class="screen"><div class="section"><h2>Le tue statistiche</h2></div><div class="panel"><div class="formrow"><label>Raggruppa per</label><select id="statsPeriod" onchange="renderRichStats()"><option value="day">Giorni</option><option value="week">Settimane</option><option value="month" selected>Mesi</option><option value="year">Anni</option></select></div><div class="formrow"><label>Mostra</label><select id="statsMovement" onchange="renderRichStats()"><option value="all">Entrate e uscite</option><option value="in">Solo entrate</option><option value="out">Solo uscite</option></select></div></div><div class="tiles" id="statsTiles"></div><div class="section"><h2 id="statsChartTitle">Andamento mensile</h2></div><div class="panel"><div id="monthlyChart"></div></div><div class="section"><h2>Spese per categoria</h2></div><div class="panel"><p class="subtle" id="categoryPeriodCaption">Suddivisione per periodo selezionato</p><div id="categoryChart"></div></div><div class="section"><h2>Riepilogo per periodo</h2></div><div class="panel" id="statsContent"></div><div class="notice">Le statistiche si aggiornano in base ai movimenti che inserisci in questa app.</div></section>
 <section id="accounts" class="screen"><div class="section"><h2>I tuoi conti</h2></div>
 <div class="panel"><p class="subtle">Gestisci qui conti correnti, carte, contanti e risparmi. I saldi sono calcolati dal saldo iniziale più i movimenti associati.</p>
@@ -119,7 +162,7 @@ nav button{border:0;background:none;color:#89958e;font-size:10px;font-weight:700
 <div class="panel"><h3>Pagamenti ricorrenti</h3><p class="subtle">Annota abbonamenti, bollette e rate per tenerli sotto controllo. Non vengono addebitati automaticamente.</p><div class="formrow"><label>Descrizione</label><input id="recName" placeholder="Es. Netflix"></div><div class="formgrid"><div class="formrow"><label>Importo €</label><input id="recAmount" type="number" min=".01" step=".01"></div><div class="formrow"><label>Giorno del mese</label><input id="recDay" type="number" min="1" max="31" value="1"></div></div><button class="primary" style="width:100%" onclick="saveRecurring()">Aggiungi ricorrenza</button><div id="recList" style="margin-top:12px"></div></div>
 <div class="notice">Budget, obiettivi e ricorrenze sono locali al dispositivo in questa versione. Non sono ancora sincronizzati tra i due account o dispositivi.</div></section>
 <section id="finance" class="screen">
-<div class="section"><h2>Centro finanziario Ultimate</h2><span class="subtle">v32</span></div>
+<div class="section"><h2>Centro finanziario Ultimate</h2><span class="subtle">v35</span></div>
 <div class="panel"><div class="cat"><div class="caticon" style="background:#e5f5ec">🧭</div><div class="catbody">Quadro finanziario integrato<small>Conti, movimenti, budget e proiezioni in un unico posto</small></div></div><div class="tiles"><div class="tile"><small>Saldo conti registrati</small><strong id="v31AccountTotal">€ 0,00</strong></div><div class="tile"><small>Saldo movimenti del mese</small><strong id="v31MonthNet">€ 0,00</strong></div></div><div id="v31Forecast" class="notice">Aggiungi i saldi iniziali e registra i movimenti per ottenere una previsione.</div></div>
 <div class="notice">La gestione dei conti e l’importazione dei movimenti sono state riunite nella scheda Conti.</div>
 <div class="section"><h2>Previsione di cassa</h2></div><div class="panel"><p class="subtle">Proiezione indicativa basata sulle uscite e sulle entrate registrate nel mese corrente. Non include movimenti futuri non ancora inseriti.</p><div id="v31Projection"></div></div>
@@ -127,7 +170,7 @@ nav button{border:0;background:none;color:#89958e;font-size:10px;font-weight:700
 <div class="section"><h2>Personale e condiviso</h2></div><div class="panel"><p class="subtle">I conti personali restano visibili al proprietario. I conti condivisi sono associati allo spazio Casa e visibili ai membri autorizzati. I movimenti storici della v30 restano intatti e non vengono assegnati automaticamente a un conto.</p><div id="v31FinanceSyncStatus" class="notice">Archivio ibrido: cache locale sul dispositivo e sincronizzazione cloud quando lo schema v31 sarà attivato.</div></div>
 </section>
 <section id="profile" class="screen"><div class="section"><h2>Profilo e impostazioni</h2></div><div class="panel"><p id="signedEmail" class="subtle"></p><div class="formrow"><label>Tema dell’app</label><button class="ghost" id="themeToggle" style="width:100%;text-align:left;border:1px solid var(--line);border-radius:13px;padding:12px" onclick="toggleTheme()">🌙 Attiva modalità scura</button></div><p id="householdInfo">Spazio condiviso non configurato.</p><div class="formrow"><label>Immagine profilo</label><input id="avatarFile" type="file" accept="image/*" onchange="saveAvatar(event)"><small class="subtle">L’immagine viene salvata solo su questo dispositivo.</small></div><button class="primary profile-action" onclick="createInvite()">Genera invito</button><div id="inviteOut"></div><button class="primary profile-action profile-logout" onclick="signOutNow()">Esci dall’account</button></div><div class="panel"><button class="ghost" onclick="exportData()">Esporta movimenti (CSV)</button></div><div class="notice">I movimenti sono sincronizzati con il tuo spazio. Il collegamento bancario automatico non è ancora attivo.</div></section>
-<div class="app-version" aria-label="Versione dell’app">MoRisparmio · v33</div>
+<div class="app-version" aria-label="Versione dell’app">MoRisparmio · v35</div>
 </main>
 <nav id="nav" class="hidden"><button class="active" data-screen="home" onclick="show('home')"><span>🏠</span>Home</button><button data-screen="stats" onclick="show('stats')"><span>📊</span>Statistiche</button><button data-screen="accounts" onclick="show('accounts')"><span>💳</span>Conti</button><button data-screen="transactions" onclick="show('transactions')"><span>🧾</span>Movimenti</button><button data-screen="chat" onclick="show('chat')"><span>💬</span>Chat</button><button data-screen="finance" onclick="show('finance')"><span>🧭</span>Finanze</button><button data-screen="profile" onclick="show('profile')"><span>⚙️</span>Profilo</button></nav>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -175,6 +218,7 @@ async function boot(){
    document.getElementById('home').classList.add('active');
    document.getElementById('nav').classList.remove('hidden');
    await loadTx();
+   setPocket(activePocket);
   }catch(err){
    console.error('MoRisparmio boot error',err);
    document.getElementById('authGate').style.display='block';
@@ -387,14 +431,16 @@ function setPocket(which){
  try{localStorage.setItem('morisparmio_active_pocket_'+(currentUser?.id||'guest'),activePocket)}catch(e){}
  document.getElementById('pocketPersonal')?.classList.toggle('active',activePocket==='personal');
  document.getElementById('pocketHome')?.classList.toggle('active',activePocket==='home');
+ const homeEntry=document.getElementById('homeHouseholdEntry');if(homeEntry)homeEntry.style.display=activePocket==='home'?'block':'none';
  const vis=document.getElementById('visibility');if(vis)vis.value=activePocket==='home'?'shared':'private';
  const csvVis=document.getElementById('csvVisibility');if(csvVis)csvVis.value=activePocket==='home'?'shared':'private';
  const accountSelect=document.getElementById('txAccount');
  if(accountSelect){const old=accountSelect.value;accountSelect.innerHTML='<option value="">Non assegnato (movimento storico)</option>'+v31Accounts.filter(a=>activePocket==='home'?a.scope==='shared':a.scope!=='shared').map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');if([...accountSelect.options].some(o=>o.value===old))accountSelect.value=old}
  render();
- ['stats','tools','finance','accounts','assistant'].forEach(id=>{const el=document.getElementById(id);if(el?.classList.contains('active')){if(id==='stats')renderRichStats();if(id==='tools')renderTools();if(id==='finance'||id==='accounts')v31Render();if(id==='assistant')generateSavingsAdvice()}});
+ if(activePocket==='home')v35LoadHouseholdData();
+ ['stats','tools','finance','accounts','assistant','household'].forEach(id=>{const el=document.getElementById(id);if(el?.classList.contains('active')){if(id==='stats')renderRichStats();if(id==='tools')renderTools();if(id==='finance'||id==='accounts')v31Render();if(id==='assistant')generateSavingsAdvice();if(id==='household')v35LoadHouseholdData()}});
 }
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===id));if(id==='stats')renderRichStats();if(id==='tools')renderTools();if(id==='finance')v31Render();if(id==='accounts')v31Render();if(id==='add'&&!editingTxId){document.getElementById('date').value=today;document.getElementById('visibility').value=activePocket==='home'?'shared':'private';}if(id==='chat')loadHouseChat();window.scrollTo(0,0)}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===id));if(id==='stats')renderRichStats();if(id==='tools')renderTools();if(id==='finance')v31Render();if(id==='accounts')v31Render();if(id==='household')v35LoadHouseholdData();if(id==='add'&&!editingTxId){document.getElementById('date').value=today;document.getElementById('visibility').value=activePocket==='home'?'shared':'private';}if(id==='chat')loadHouseChat();window.scrollTo(0,0)}
 function parseCsvText(text){let first=text.split(/\r?\n/,1)[0]||'';let sep=(first.split(';').length>first.split(',').length)?';':(first.split('\t').length>first.split(',').length?'\t':',');let rows=[],row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){let ch=text[i];if(ch==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++}else quoted=!quoted}else if(ch===sep&&!quoted){row.push(cell);cell=''}else if((ch==='\n'||ch==='\r')&&!quoted){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(x=>x.trim()))rows.push(row);row=[];cell=''}else cell+=ch}row.push(cell);if(row.some(x=>x.trim()))rows.push(row);return rows}
 function normHeader(v){return String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'')}
 function parseEuro(v){let x=String(v??'').trim().replace(/[€\s]/g,'');if(!x)return NaN;if(x.includes(',')&&x.includes('.'))x=x.lastIndexOf(',')>x.lastIndexOf('.')?x.replace(/\./g,'').replace(',','.'):x.replace(/,/g,'');else if(x.includes(','))x=x.replace(',','.');return Number(x.replace(/[^0-9+\-.]/g,''))}
@@ -536,6 +582,127 @@ function v31Render(){
  const at=document.getElementById('v31AccountTotal');if(at)at.textContent=fmt(total);const mn=document.getElementById('v31MonthNet');if(mn)mn.textContent=fmt(net);
  const elapsed=Math.max(1,now.getDate()),days=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),forecast=out/elapsed*days,projection=document.getElementById('v31Projection');if(projection)projection.innerHTML=`<div class="cat"><div class="catbody">Uscite registrate finora<small>${fmt(out)}</small></div></div><div class="cat"><div class="catbody">Proiezione uscite a fine mese<small>${fmt(forecast)} · stima lineare</small></div></div><div class="cat"><div class="catbody">Differenza entrate/uscite del mese<small>${fmt(net)}</small></div></div>`;
  const f=document.getElementById('v31Forecast');if(f)f.textContent=v31Accounts.length?`Saldo iniziale complessivo e movimenti collegati ai conti: ${fmt(total)}. Saldo del mese: ${fmt(net)}. La previsione è indicativa e non include le scadenze non ancora registrate.`:'Aggiungi i saldi iniziali e registra i movimenti per ottenere una previsione.';
+}
+
+
+// MoRisparmio v35: contabilità condivisa Casa, crediti/debiti e rimborsi.
+let v35HouseholdMembers=[];
+let v35Ledger=[];
+let v35LedgerReady=false;
+const v35Money=n=>Math.round((Number(n)||0)*100)/100;
+function v35MemberName(id){
+ const m=v35HouseholdMembers.find(x=>x.user_id===id);
+ if(!m)return 'Membro Casa';
+ return id===currentUser?.id?'Tu':(m.display_name||`Membro ${String(id).slice(0,4)}`);
+}
+function v35Balances(){
+ const balances={};v35HouseholdMembers.forEach(m=>balances[m.user_id]=0);
+ for(const row of v35Ledger){
+  const signed=Number(row.amount||0)*(row.entry_type==='settlement'?-1:1);
+  balances[row.debtor_id]=(balances[row.debtor_id]||0)-signed;
+  balances[row.creditor_id]=(balances[row.creditor_id]||0)+signed;
+ }
+ return balances;
+}
+function v35Simplify(){
+ const balances=v35Balances();
+ const debtors=Object.entries(balances).filter(([,v])=>v<-.005).map(([id,v])=>({id,amount:-v})).sort((a,b)=>b.amount-a.amount);
+ const creditors=Object.entries(balances).filter(([,v])=>v>.005).map(([id,v])=>({id,amount:v})).sort((a,b)=>b.amount-a.amount);
+ const result=[];let i=0,j=0;
+ while(i<debtors.length&&j<creditors.length){const amount=v35Money(Math.min(debtors[i].amount,creditors[j].amount));if(amount>.005)result.push({debtor_id:debtors[i].id,creditor_id:creditors[j].id,amount});debtors[i].amount=v35Money(debtors[i].amount-amount);creditors[j].amount=v35Money(creditors[j].amount-amount);if(debtors[i].amount<.005)i++;if(creditors[j].amount<.005)j++;}
+ return result;
+}
+async function v35LoadHouseholdData(){
+ const balanceHost=document.getElementById('v35Balances');if(balanceHost)balanceHost.innerHTML='<div class="empty">Aggiornamento saldi…</div>';
+ v35HouseholdMembers=[];v35Ledger=[];v35LedgerReady=false;
+ if(!householdId||!currentUser)return;
+ try{
+  const [membersResult,ledgerResult]=await Promise.all([
+   sb.rpc('morisparmio_household_member_list',{p_household_id:householdId}),
+   sb.from('household_ledger').select('*').eq('household_id',householdId).order('occurred_on',{ascending:false}).order('created_at',{ascending:false})
+  ]);
+  if(membersResult.error)throw membersResult.error;
+  if(ledgerResult.error)throw ledgerResult.error;
+  v35HouseholdMembers=(membersResult.data||[]).map(m=>({user_id:m.user_id,display_name:m.display_name}));
+  v35Ledger=ledgerResult.data||[];v35LedgerReady=true;
+  v35RenderHousehold();
+ }catch(err){
+  console.error('MoRisparmio v35 Casa:',err);
+  const msg=/household_ledger|morisparmio_household_member_list|schema cache|does not exist/i.test(err.message||'')
+   ?'Per attivare Saldi condivisi, esegui una sola volta il file MORISPARMIO_V35_CASA.sql nel SQL Editor di Supabase, poi tocca Aggiorna.'
+   :'Non riesco a caricare i saldi condivisi: '+(err.message||'errore di sincronizzazione');
+  if(balanceHost)balanceHost.innerHTML=`<div class="empty">${esc(msg)}</div>`;
+  const status=document.getElementById('v35ExpenseStatus');if(status)status.textContent=msg;
+ }
+}
+function v35RenderShares(){
+ const payer=document.getElementById('v35Payer');
+ const shares=document.getElementById('v35Shares');
+ if(!payer||!shares)return;
+ const old=payer.value;
+ payer.innerHTML=v35HouseholdMembers.map(m=>`<option value="${esc(m.user_id)}">${esc(v35MemberName(m.user_id))}</option>`).join('');
+ if(v35HouseholdMembers.some(m=>m.user_id===old))payer.value=old;else if(currentUser)payer.value=currentUser.id;
+ const existing={};shares.querySelectorAll('input[data-member-id]').forEach(x=>existing[x.dataset.memberId]=x.value);
+ shares.innerHTML=v35HouseholdMembers.map(m=>`<div class="household-member-share"><label>${esc(v35MemberName(m.user_id))}${m.user_id===payer.value?' · ha pagato':''}</label><input type="number" min="0" step="0.01" data-member-id="${esc(m.user_id)}" id="v35Share_${esc(m.user_id)}" value="${existing[m.user_id]??''}" placeholder="Quota €"></div>`).join('')||'<div class="empty">Nessun membro trovato nello spazio Casa.</div>';
+ if(!Object.values(existing).some(Boolean))v35SuggestEqualShares();
+}
+function v35SuggestEqualShares(){
+ const total=Number(document.getElementById('v35ExpenseAmount')?.value)||0,n=v35HouseholdMembers.length;
+ if(!n)return;
+ const cents=Math.round(total*100),base=Math.floor(cents/n),remainder=cents-base*n;
+ v35HouseholdMembers.forEach((m,i)=>{const input=document.getElementById('v35Share_'+m.user_id);if(input)input.value=((base+(i<remainder?1:0))/100).toFixed(2)});
+}
+function v35RenderHousehold(){
+ const settlementDate=document.getElementById('v35SettlementDate');if(settlementDate&&!settlementDate.value)settlementDate.value=today;
+ const expenseDate=document.getElementById('v35ExpenseDate');if(expenseDate&&!expenseDate.value)expenseDate.value=today;
+ const balances=v35Balances(),simplified=v35Simplify();
+ const me=balances[currentUser?.id]||0;
+ const owed=document.getElementById('v35OwedToMe'),owe=document.getElementById('v35IOwe');
+ if(owed)owed.textContent=fmt(Math.max(0,me));if(owe)owe.textContent=fmt(Math.max(0,-me));
+ const host=document.getElementById('v35Balances');
+ if(host)host.innerHTML=v35HouseholdMembers.map(m=>{const b=balances[m.user_id]||0;const state=Math.abs(b)<.005?'In pari':b>0?'Deve ricevere':'Deve pagare';return `<div class="household-transfer"><div><b>${esc(v35MemberName(m.user_id))}</b><small>${state}</small></div><strong class="${b>0?'green':b<0?'coral':''}">${b>0?'+':b<0?'−':''}${fmt(Math.abs(b))}</strong></div>`}).join('')||'<div class="empty">Nessun membro nello spazio.</div>';
+ const suggestions=document.getElementById('v35SuggestedPayments');
+ if(suggestions)suggestions.innerHTML='<h3 style="margin:14px 0 4px">Pagamenti per azzerare i saldi</h3>'+(simplified.length?simplified.map(x=>`<div class="household-transfer"><div><b>${esc(v35MemberName(x.debtor_id))} → ${esc(v35MemberName(x.creditor_id))}</b><small>Pagamento suggerito per pareggiare i conti</small></div><div style="text-align:right"><b>${fmt(x.amount)}</b><button class="ghost" style="display:block;margin-top:5px" onclick="v35PrepareSettlement('${esc(x.debtor_id)}','${esc(x.creditor_id)}',${x.amount})">Registra</button></div></div>`).join(''):'<div class="empty">Al momento non ci sono debiti da saldare. Tutti in pari! 🌱</div>');
+ const debtor=document.getElementById('v35SettlementDebtor'),creditor=document.getElementById('v35SettlementCreditor');
+ if(debtor&&creditor){const opts=v35HouseholdMembers.map(m=>`<option value="${esc(m.user_id)}">${esc(v35MemberName(m.user_id))}</option>`).join('');debtor.innerHTML=opts;creditor.innerHTML=opts;if(v35HouseholdMembers.length>1){debtor.value=simplified[0]?.debtor_id||v35HouseholdMembers[0].user_id;creditor.value=simplified[0]?.creditor_id||v35HouseholdMembers.find(m=>m.user_id!==debtor.value)?.user_id||''}}
+ const history=document.getElementById('v35LedgerHistory');
+ if(history)history.innerHTML=v35Ledger.length?v35Ledger.map(r=>{const isSettlement=r.entry_type==='settlement';return `<div class="household-transfer"><div><b>${isSettlement?'Rimborso':'Spesa condivisa'} · ${esc(r.description||'Senza descrizione')}</b><small>${esc(r.occurred_on||'')} · ${esc(v35MemberName(r.debtor_id))} ${isSettlement?'ha rimborsato':'deve a'} ${esc(v35MemberName(r.creditor_id))}</small></div><strong>${fmt(r.amount)}</strong></div>`}).join(''):'<div class="empty">Nessuna spesa o rimborso registrato.</div>';
+ const hint=document.getElementById('homeHouseholdHint');if(hint)hint.textContent=me>0?`Ti devono ${fmt(me)}`:me<0?`Devi ${fmt(-me)}`:'Saldi attualmente in pari';
+ v35RenderShares();
+}
+async function v35SaveExpense(){
+ const description=document.getElementById('v35ExpenseDescription').value.trim(),amount=v35Money(document.getElementById('v35ExpenseAmount').value),category=document.getElementById('v35ExpenseCategory').value,payer=document.getElementById('v35Payer').value,date=document.getElementById('v35ExpenseDate').value||today;
+ const status=document.getElementById('v35ExpenseStatus');
+ if(!v35LedgerReady){if(status)status.textContent='Prima attiva lo schema V35 e aggiorna i saldi.';return}
+ if(!description||!Number.isFinite(amount)||amount<=0||!payer){if(status)status.textContent='Inserisci descrizione, importo e chi ha pagato.';return}
+ const shares=v35HouseholdMembers.map(m=>({user_id:m.user_id,amount:v35Money(document.getElementById('v35Share_'+m.user_id)?.value)}));
+ if(shares.some(x=>!Number.isFinite(x.amount)||x.amount<0)){if(status)status.textContent='Controlla le quote inserite.';return}
+ const total=v35Money(shares.reduce((a,x)=>a+x.amount,0));if(Math.abs(total-amount)>.009){if(status)status.textContent=`Le quote sommano ${fmt(total)}: devono corrispondere a ${fmt(amount)}.`;return}
+ if(!confirm(`Registrare “${description}” da ${fmt(amount)} in Casa? La spesa sarà aggiunta una sola volta ai movimenti condivisi.`))return;
+ if(status)status.textContent='Salvataggio…';
+ const {error}=await sb.rpc('morisparmio_add_shared_expense',{p_household_id:householdId,p_payer_id:payer,p_amount:amount,p_description:description,p_category:category,p_occurred_on:date,p_shares:shares});
+ if(error){if(status)status.textContent='Salvataggio non riuscito: '+error.message;return}
+ document.getElementById('v35ExpenseDescription').value='';document.getElementById('v35ExpenseAmount').value='';document.getElementById('v35ExpenseDate').value=today;
+ await loadTx();await v35LoadHouseholdData();if(status)status.textContent='Spesa registrata e aggiunta ai movimenti di Casa.';
+}
+function v35PrepareSettlement(debtor,creditor,amount){
+ const d=document.getElementById('v35SettlementDebtor'),c=document.getElementById('v35SettlementCreditor');if(d)d.value=debtor;if(c)c.value=creditor;
+ const a=document.getElementById('v35SettlementAmount');if(a)a.value=Number(amount).toFixed(2);
+ document.getElementById('v35SettlementDescription').value='Rimborso spese condivise';
+ document.getElementById('v35SettlementDate').value=today;
+ document.getElementById('v35SettlementAmount').scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function v35SaveSettlement(){
+ const debtor=document.getElementById('v35SettlementDebtor').value,creditor=document.getElementById('v35SettlementCreditor').value,amount=v35Money(document.getElementById('v35SettlementAmount').value),date=document.getElementById('v35SettlementDate').value||today,description=document.getElementById('v35SettlementDescription').value.trim()||'Rimborso';
+ const status=document.getElementById('v35SettlementStatus');
+ if(!v35LedgerReady){if(status)status.textContent='Prima attiva lo schema V35 e aggiorna i saldi.';return}
+ if(!debtor||!creditor||debtor===creditor||!Number.isFinite(amount)||amount<=0){if(status)status.textContent='Seleziona due persone diverse e un importo valido.';return}
+ if(debtor!==currentUser.id){if(status)status.textContent='Per registrare il rimborso come pagante, seleziona Tu in “Chi paga”. L’altra persona può registrare il proprio rimborso dal suo account.';return}
+ if(!confirm(`Confermi che hai pagato ${fmt(amount)} a ${v35MemberName(creditor)}? Questa operazione aggiorna i saldi, ma non effettua un bonifico.`))return;
+ if(status)status.textContent='Salvataggio…';
+ const {error}=await sb.rpc('morisparmio_add_household_settlement',{p_household_id:householdId,p_debtor_id:debtor,p_creditor_id:creditor,p_amount:amount,p_occurred_on:date,p_description:description});
+ if(error){if(status)status.textContent='Rimborso non registrato: '+error.message;return}
+ document.getElementById('v35SettlementAmount').value='';document.getElementById('v35SettlementDescription').value='';await v35LoadHouseholdData();if(status)status.textContent='Rimborso registrato. I saldi sono aggiornati.';
 }
 
 let authBootStarted=false;
