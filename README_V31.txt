@@ -1,28 +1,41 @@
-MoRisparmio 31 Ultimate - build iniziale integrata
+MoRisparmio 31 Ultimate - build incrementale 31.1
 
 BASE CONSERVATA
 - Derivata dal pacchetto v30 originale.
-- I movimenti v30 non vengono eliminati o riscritti. account_id è nullable, quindi lo storico resta valido e non assegnato finché non viene associato manualmente.
-- I budget/obiettivi/ricorrenze v30 restano disponibili nella loro schermata e nel loro archivio locale.
+- I movimenti v30 non vengono eliminati o riscritti. account_id resta nullable: lo storico non assegnato rimane valido.
+- Budget, obiettivi e ricorrenze v30 restano disponibili nel loro archivio locale.
 
-NUOVO IN QUESTA BUILD
+FUNZIONI PRESENTI
 - Centro finanziario Ultimate.
 - Gestione conti personali e condivisi.
 - Saldi conto calcolati da saldo iniziale + movimenti associati.
-- Possibilità di associare nuovi movimenti a un conto.
+- Assegnazione conto durante la creazione o modifica di un movimento.
+- Cache locale e sincronizzazione Supabase dei conti quando lo schema SQL v31 è attivo.
+- Modifica dei conti esistenti (nome, istituto, tipo, saldo iniziale e ambito).
+- Azioni di modifica/eliminazione mostrate al proprietario; un membro che vede un conto condiviso altrui non può tentare di modificarlo dall'interfaccia.
 - Stima lineare di fine mese esplicitamente marcata come stima.
-- Cache locale e sincronizzazione Supabase dei conti quando lo schema SQL v31 è stato applicato.
-- Service worker e manifest aggiornati a v31.
+- Service worker e manifest v31.
 
-ATTIVAZIONE CLOUD
-1. Aprire il progetto Supabase già configurato nella v30.
-2. Eseguire MORISPARMIO_V31_SUPABASE.sql nel SQL Editor.
-3. Ricaricare l'app e accedere.
-4. I conti creati successivamente vengono sincronizzati su Supabase; la cache locale resta disponibile.
+DATABASE
+- Lo schema SQL incluso è quello della migrazione v31 iniziale. Non è stato modificato in questa build incrementale.
+- La migrazione conserva i movimenti esistenti e aggiunge account_id nullable a transactions.
+- Prima di eseguire o rieseguire SQL in produzione, verificare che sia lo script v31 già applicato al progetto corretto.
 
-LIMITI DA COMPLETARE
-- Open Banking non è attivo: per collegare le banche serve scegliere e contrattualizzare un provider PSD2/Open Banking, configurare le credenziali lato server e gestire il consenso bancario. Non inserire password bancarie nell'app.
-- La sincronizzazione cloud di budget, obiettivi e ricorrenze è prevista nello schema SQL, ma questa build mantiene ancora la loro gestione v30 locale.
-- Trasferimenti tra conti, riconciliazione, calendario e sincronizzazione completa multi-dispositivo sono i prossimi moduli da implementare e testare.
+LIMITI ANCORA PRESENTI
+- Open Banking non è attivo: serve un provider PSD2/Open Banking, credenziali lato server e consenso bancario. Non inserire password bancarie nell'app.
+- Budget, obiettivi e ricorrenze restano locali in questa build.
+- Trasferimenti tra conti, riconciliazione, calendario e sincronizzazione completa multi-dispositivo sono ancora da implementare.
+- L'importazione bancaria manuale esistente non assegna automaticamente i movimenti ai conti.
 
-Questa è una build tecnica iniziale, non una release certificata né un collegamento bancario live.
+VERIFICA DI QUESTA BUILD
+- Controllo sintattico JavaScript inline completato con Node.js --check.
+- Non è stato eseguito un test end-to-end con credenziali o database Supabase dell'utente.
+- Non è un deploy remoto né una release certificata.
+
+
+AGGIORNAMENTO v31.2 - ASSEGNAZIONE MOVIMENTI STORICI
+- Aggiunta assegnazione in blocco dei movimenti non ancora associati, con selezione del conto per ciascun movimento (anche conti diversi nella stessa operazione).
+- L’operazione agisce solo sui movimenti creati dall’utente autenticato e mantiene invariati importi, date, categorie e descrizioni.
+- Richiede la colonna transactions.account_id creata dalla migrazione SQL v31.
+- I movimenti creati da altri membri non vengono inclusi.
+- Non vengono creati trasferimenti automatici e non vengono alterati i saldi storici.
