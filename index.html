@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#159b70"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="MoRisparmio">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
-<title>MoRisparmio 35 Ultimate</title>
+<title>MoRisparmio 36 Ultimate</title>
 <style>
 :root{--g:#159b70;--d:#087653;--c:#f07862;--y:#f4c94f;--l:#e9e1ff;--bg:#fff8ee;--ink:#24352e;--muted:#75847c;--line:#eee8df}
 *{box-sizing:border-box}body{margin:0;background:#f4f2ec;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -128,6 +128,7 @@ nav button{border:0;background:none;color:#89958e;font-size:10px;font-weight:700
  <div class="formrow"><label>Descrizione</label><input id="v35ExpenseDescription" placeholder="Es. Bolletta luce"></div>
  <div class="formgrid"><div class="formrow"><label>Importo totale (€)</label><input id="v35ExpenseAmount" type="number" min="0.01" step="0.01" placeholder="100,00" oninput="v35SuggestEqualShares()"></div><div class="formrow"><label>Categoria</label><select id="v35ExpenseCategory"><option>Casa e bollette</option><option>Alimentari</option><option>Ristoranti e bar</option><option>Trasporti</option><option>Animali</option><option>Shopping</option><option>Altro</option></select></div></div>
  <div class="formgrid"><div class="formrow"><label>Chi ha pagato?</label><select id="v35Payer" onchange="v35RenderShares()"></select></div><div class="formrow"><label>Data spesa</label><input id="v35ExpenseDate" type="date"></div></div>
+ <div class="formrow"><label>Conto condiviso da cui scalare la spesa</label><select id="v36ExpenseAccount"></select><small class="subtle">La spesa verrà collegata a questo conto e ne ridurrà il saldo.</small></div>
  <div class="formrow"><label>Quote di partecipazione</label><small class="subtle">Inserisci quanto spetta a ciascuna persona. La somma deve corrispondere all'importo totale.</small><div id="v35Shares"></div></div>
  <div class="household-actions"><button class="ghost" onclick="v35SuggestEqualShares()">Dividi in parti uguali</button><button class="primary" onclick="v35SaveExpense()">Registra spesa</button></div>
  <div id="v35ExpenseStatus" class="subtle" style="margin-top:8px"></div>
@@ -135,6 +136,8 @@ nav button{border:0;background:none;color:#89958e;font-size:10px;font-weight:700
 <div class="section"><h2>↔ Registra un rimborso</h2></div>
 <div class="panel">
  <div class="formgrid"><div class="formrow"><label>Chi paga</label><select id="v35SettlementDebtor"></select></div><div class="formrow"><label>Chi riceve</label><select id="v35SettlementCreditor"></select></div></div>
+ <div class="formgrid"><div class="formrow"><label>Conto condiviso di chi paga</label><select id="v36SettlementFromAccount"></select></div><div class="formrow"><label>Conto condiviso di chi riceve</label><select id="v36SettlementToAccount"></select></div></div>
+ <small class="subtle">Il rimborso registrerà un'uscita sul conto di chi paga e un'entrata sul conto di chi riceve.</small>
  <div class="formgrid"><div class="formrow"><label>Importo (€)</label><input id="v35SettlementAmount" type="number" min="0.01" step="0.01" placeholder="25,00"></div><div class="formrow"><label>Data</label><input id="v35SettlementDate" type="date"></div></div>
  <div class="formrow"><label>Nota (facoltativa)</label><input id="v35SettlementDescription" placeholder="Es. Rimborso bolletta"></div>
  <button class="primary" style="width:100%" onclick="v35SaveSettlement()">Conferma rimborso</button><div id="v35SettlementStatus" class="subtle" style="margin-top:8px"></div>
@@ -170,7 +173,7 @@ nav button{border:0;background:none;color:#89958e;font-size:10px;font-weight:700
 <div class="section"><h2>Personale e condiviso</h2></div><div class="panel"><p class="subtle">I conti personali restano visibili al proprietario. I conti condivisi sono associati allo spazio Casa e visibili ai membri autorizzati. I movimenti storici della v30 restano intatti e non vengono assegnati automaticamente a un conto.</p><div id="v31FinanceSyncStatus" class="notice">Archivio ibrido: cache locale sul dispositivo e sincronizzazione cloud quando lo schema v31 sarà attivato.</div></div>
 </section>
 <section id="profile" class="screen"><div class="section"><h2>Profilo e impostazioni</h2></div><div class="panel"><p id="signedEmail" class="subtle"></p><div class="formrow"><label>Tema dell’app</label><button class="ghost" id="themeToggle" style="width:100%;text-align:left;border:1px solid var(--line);border-radius:13px;padding:12px" onclick="toggleTheme()">🌙 Attiva modalità scura</button></div><p id="householdInfo">Spazio condiviso non configurato.</p><div class="formrow"><label>Immagine profilo</label><input id="avatarFile" type="file" accept="image/*" onchange="saveAvatar(event)"><small class="subtle">L’immagine viene salvata solo su questo dispositivo.</small></div><button class="primary profile-action" onclick="createInvite()">Genera invito</button><div id="inviteOut"></div><button class="primary profile-action profile-logout" onclick="signOutNow()">Esci dall’account</button></div><div class="panel"><button class="ghost" onclick="exportData()">Esporta movimenti (CSV)</button></div><div class="notice">I movimenti sono sincronizzati con il tuo spazio. Il collegamento bancario automatico non è ancora attivo.</div></section>
-<div class="app-version" aria-label="Versione dell’app">MoRisparmio · v35</div>
+<div class="app-version" aria-label="Versione dell’app">MoRisparmio · v36</div>
 </main>
 <nav id="nav" class="hidden"><button class="active" data-screen="home" onclick="show('home')"><span>🏠</span>Home</button><button data-screen="stats" onclick="show('stats')"><span>📊</span>Statistiche</button><button data-screen="accounts" onclick="show('accounts')"><span>💳</span>Conti</button><button data-screen="transactions" onclick="show('transactions')"><span>🧾</span>Movimenti</button><button data-screen="chat" onclick="show('chat')"><span>💬</span>Chat</button><button data-screen="finance" onclick="show('finance')"><span>🧭</span>Finanze</button><button data-screen="profile" onclick="show('profile')"><span>⚙️</span>Profilo</button></nav>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -652,7 +655,24 @@ function v35SuggestEqualShares(){
  const cents=Math.round(total*100),base=Math.floor(cents/n),remainder=cents-base*n;
  v35HouseholdMembers.forEach((m,i)=>{const input=document.getElementById('v35Share_'+m.user_id);if(input)input.value=((base+(i<remainder?1:0))/100).toFixed(2)});
 }
+function v36SharedAccounts(){return v31Accounts.filter(a=>a.scope==='shared'&&a.cloud&&String(a.household_id)===String(householdId));}
+function v36FillAccountSelect(id,placeholder='Seleziona conto condiviso'){
+ const el=document.getElementById(id);if(!el)return;
+ const old=el.value,accounts=v36SharedAccounts();
+ el.innerHTML=`<option value="">${placeholder}</option>`+accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}${a.institution?' · '+esc(a.institution):''}</option>`).join('');
+ if(accounts.some(a=>String(a.id)===String(old)))el.value=old;
+}
+function v36RenderAccountSelectors(){
+ v36FillAccountSelect('v36ExpenseAccount','Scegli il conto da addebitare');
+ v36FillAccountSelect('v36SettlementFromAccount','Conto di chi paga');
+ v36FillAccountSelect('v36SettlementToAccount','Conto di chi riceve');
+ const accounts=v36SharedAccounts();
+ for(const id of ['v36ExpenseAccount','v36SettlementFromAccount','v36SettlementToAccount']){
+  const el=document.getElementById(id);if(el&&!accounts.length)el.innerHTML='<option value="">Crea prima un conto con ambito Condiviso</option>';
+ }
+}
 function v35RenderHousehold(){
+ v36RenderAccountSelectors();
  const settlementDate=document.getElementById('v35SettlementDate');if(settlementDate&&!settlementDate.value)settlementDate.value=today;
  const expenseDate=document.getElementById('v35ExpenseDate');if(expenseDate&&!expenseDate.value)expenseDate.value=today;
  const balances=v35Balances(),simplified=v35Simplify();
@@ -678,12 +698,14 @@ async function v35SaveExpense(){
  const shares=v35HouseholdMembers.map(m=>({user_id:m.user_id,amount:v35Money(document.getElementById('v35Share_'+m.user_id)?.value)}));
  if(shares.some(x=>!Number.isFinite(x.amount)||x.amount<0)){if(status)status.textContent='Controlla le quote inserite.';return}
  const total=v35Money(shares.reduce((a,x)=>a+x.amount,0));if(Math.abs(total-amount)>.009){if(status)status.textContent=`Le quote sommano ${fmt(total)}: devono corrispondere a ${fmt(amount)}.`;return}
- if(!confirm(`Registrare “${description}” da ${fmt(amount)} in Casa? La spesa sarà aggiunta una sola volta ai movimenti condivisi.`))return;
+ const accountId=document.getElementById('v36ExpenseAccount')?.value;
+ if(!accountId){if(status)status.textContent='Seleziona il conto condiviso da cui è stata pagata la spesa.';return}
+ if(!confirm(`Registrare “${description}” da ${fmt(amount)} in Casa e scalare il conto selezionato?`))return;
  if(status)status.textContent='Salvataggio…';
- const {error}=await sb.rpc('morisparmio_add_shared_expense',{p_household_id:householdId,p_payer_id:payer,p_amount:amount,p_description:description,p_category:category,p_occurred_on:date,p_shares:shares});
+ const {error}=await sb.rpc('morisparmio_v36_add_shared_expense',{p_household_id:householdId,p_payer_id:payer,p_amount:amount,p_description:description,p_category:category,p_occurred_on:date,p_shares:shares,p_account_id:accountId});
  if(error){if(status)status.textContent='Salvataggio non riuscito: '+error.message;return}
  document.getElementById('v35ExpenseDescription').value='';document.getElementById('v35ExpenseAmount').value='';document.getElementById('v35ExpenseDate').value=today;
- await loadTx();await v35LoadHouseholdData();if(status)status.textContent='Spesa registrata e aggiunta ai movimenti di Casa.';
+ await loadTx();await v35LoadHouseholdData();if(status)status.textContent='Spesa registrata: saldo del conto e saldi di Casa aggiornati.';
 }
 function v35PrepareSettlement(debtor,creditor,amount){
  const d=document.getElementById('v35SettlementDebtor'),c=document.getElementById('v35SettlementCreditor');if(d)d.value=debtor;if(c)c.value=creditor;
@@ -698,11 +720,14 @@ async function v35SaveSettlement(){
  if(!v35LedgerReady){if(status)status.textContent='Prima attiva lo schema V35 e aggiorna i saldi.';return}
  if(!debtor||!creditor||debtor===creditor||!Number.isFinite(amount)||amount<=0){if(status)status.textContent='Seleziona due persone diverse e un importo valido.';return}
  if(debtor!==currentUser.id){if(status)status.textContent='Per registrare il rimborso come pagante, seleziona Tu in “Chi paga”. L’altra persona può registrare il proprio rimborso dal suo account.';return}
- if(!confirm(`Confermi che hai pagato ${fmt(amount)} a ${v35MemberName(creditor)}? Questa operazione aggiorna i saldi, ma non effettua un bonifico.`))return;
+ const fromAccount=document.getElementById('v36SettlementFromAccount')?.value,toAccount=document.getElementById('v36SettlementToAccount')?.value;
+ if(!fromAccount||!toAccount){if(status)status.textContent='Seleziona il conto condiviso di chi paga e quello di chi riceve.';return}
+ if(fromAccount===toAccount){if(status)status.textContent='Per il rimborso scegli due conti condivisi distinti.';return}
+ if(!confirm(`Confermi il rimborso di ${fmt(amount)}? Verrà registrata un'uscita sul conto di chi paga e un'entrata sul conto di chi riceve. Il bonifico va effettuato separatamente.`))return;
  if(status)status.textContent='Salvataggio…';
- const {error}=await sb.rpc('morisparmio_add_household_settlement',{p_household_id:householdId,p_debtor_id:debtor,p_creditor_id:creditor,p_amount:amount,p_occurred_on:date,p_description:description});
+ const {error}=await sb.rpc('morisparmio_v36_add_household_settlement',{p_household_id:householdId,p_debtor_id:debtor,p_creditor_id:creditor,p_amount:amount,p_occurred_on:date,p_description:description,p_from_account_id:fromAccount,p_to_account_id:toAccount});
  if(error){if(status)status.textContent='Rimborso non registrato: '+error.message;return}
- document.getElementById('v35SettlementAmount').value='';document.getElementById('v35SettlementDescription').value='';await v35LoadHouseholdData();if(status)status.textContent='Rimborso registrato. I saldi sono aggiornati.';
+ document.getElementById('v35SettlementAmount').value='';document.getElementById('v35SettlementDescription').value='';await loadTx();await v35LoadHouseholdData();if(status)status.textContent='Rimborso registrato: entrambi i conti e i saldi di Casa sono aggiornati.';
 }
 
 let authBootStarted=false;
@@ -714,5 +739,5 @@ sb.auth.onAuthStateChange((event,session)=>{
  try{const {data:{session},error}=await sb.auth.getSession();if(error)throw error;if(session?.user){authBootStarted=true;await boot()}}
  catch(err){console.error('MoRisparmio session restore error',err);document.getElementById('authGate').style.display='block';authMessage('Sessione non disponibile. Accedi nuovamente.')}
 })();
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=34-tasche-integrate',{updateViaCache:'none'}).then(reg=>reg.update()).catch(err=>console.warn('Service worker',err)));
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=36-conti-casa',{updateViaCache:'none'}).then(reg=>reg.update()).catch(err=>console.warn('Service worker',err)));
 </script></body></html>
