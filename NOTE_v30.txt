@@ -1,0 +1,13 @@
+MoRisparmio v30 - aggiornamento consolidato
+
+Incluso:
+- Correzione struttura Conti/Statistiche ereditata dalla v23.
+- Ricerca movimenti per descrizione, categoria, data e importo.
+- Budget mensili per categoria con confronto sulle uscite del mese corrente.
+- Obiettivi di risparmio con importo target e progressi.
+- Elenco manuale dei pagamenti ricorrenti con stima annuale.
+- Conservate le statistiche a tendina, l'assistente locale, l'importazione bancaria, la chat e le altre funzioni precedenti.
+- Cache PWA aggiornata a v30.
+
+Nota importante:
+Budget, obiettivi e ricorrenze sono salvati localmente per account/dispositivo in questa release. Non sono sincronizzati su Supabase. Non viene richiesto nuovo SQL. I pagamenti ricorrenti sono promemoria informativi, non addebiti automatici. L'assistente rimane basato su regole locali e non è un modello AI generativo.
